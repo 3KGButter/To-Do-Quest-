@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>To-do-Quest</title>
+<meta name="claude:search" content="Eine einfache To-do-Liste mit einem gemalten kleinen Helden daneben, dem man selbst einen Namen gibt. Aufgaben tippt oder spricht man ein und hakt sie ab, jeder Haken wird ein Angriff gegen ein Monster und bringt Erfahrung, Begleiter und Ausrüstung. Wechselnde Orte, Wetter und Tageszeiten im Herbstwald. Aufgabenliste, Gamification, Habit- und Quest-App.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1c3328">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--papier:#f1f3e2;--zeile:#fff;--ink:#21301f;--leise:#566450;--linie:#d3dabd;--ahorn:#c4450f;--tief:#1c3328}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--papier);color:var(--ink);font:500 17px/1.35 "Alegreya Sans","Trebuchet MS",sans-serif;display:grid;grid-template:minmax(236px,40%) minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;touch-action:manipulation;background:none}
+:focus-visible{outline:3px solid var(--ahorn);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#szene{position:relative;background:var(--tief);color:#fff7e2;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));background:#152a20d9;border-radius:14px;padding:7px 12px;font-size:15px;line-height:1.15;pointer-events:none;max-width:46%}
+.hud b{font-weight:800;font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ich{left:10px;width:158px}#er{right:10px;text-align:right}
+.balken{height:8px;border-radius:4px;background:#ffffff33;margin-top:5px;overflow:hidden}.balken i{display:block;height:100%;background:#ffb43d;border-radius:4px;transition:width .5s}
+#leben{display:flex;gap:4px;justify-content:flex-end;margin-top:5px}#leben i{width:22px;height:8px;border-radius:4px;background:#ffffff33}#leben i.v{background:#f0653a}
+#ruestb{position:absolute;left:10px;bottom:10px;background:#fff7e2;color:var(--tief);border-radius:22px;height:44px;padding:0 17px;font-weight:800;z-index:6}
+#ruest{position:fixed;z-index:5;inset:max(236px,40%) 0 auto 0;background:#152a20;padding:10px 0 12px;display:grid;gap:6px}
+.wahl{display:flex;gap:8px;overflow-x:auto;padding:3px 10px;scrollbar-width:none}
+.wahl button{flex:none;display:flex;align-items:center;gap:7px;height:46px;padding:0 13px 0 7px;border-radius:14px;background:#ffffff1c;font-weight:700;font-size:16px;border:2px solid transparent}
+.wahl button[aria-pressed=true]{border-color:#ffb43d;background:#ffffff30}.wahl button:disabled{opacity:.6;cursor:default}.wahl canvas{position:static;width:40px;height:40px}#faecher button{height:44px;padding:0 13px}#stuecke button{height:56px}#stuecke small{display:block;font-size:13px;font-weight:500;opacity:.85}#stuecke span{text-align:left;line-height:1.15}#ort{position:absolute;left:0;right:0;top:27%;text-align:center;font:700 clamp(26px,6vw,38px)/1.1 Almendra,Georgia,serif;text-shadow:0 2px 10px #10180c,0 0 3px #10180c;opacity:0;transition:opacity .4s;pointer-events:none}#ort.an{opacity:1}
+#start{position:fixed;inset:0;z-index:9;background:#10201ae0;display:grid;place-items:safe center;overflow:auto;padding:16px}#start form{display:grid;grid-template-columns:1fr;gap:14px;background:var(--papier);border-radius:22px;padding:22px;width:min(460px,100%)}#start p{margin:0}#start label{font-weight:800;display:grid;gap:6px}#start input{height:52px;border-radius:13px;border:2px solid var(--linie);background:#fff;padding:0 14px;font-size:18px;font-weight:500}#figwahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#figwahl button{height:auto;padding:8px 4px;border-radius:15px;background:#dfe6c6;color:var(--ink);font-weight:700;border:3px solid transparent;display:grid;justify-items:center;gap:2px}#figwahl button[aria-checked=true]{border-color:var(--ahorn);background:#fff}#figwahl canvas{position:static;width:74px;height:74px}#start form .los{height:54px;background:var(--ahorn);color:#fff;font-weight:800;font-size:18px}
+.sich{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}.sich p{margin:0;flex-basis:100%;font-size:15px;color:var(--leise)}.ed select{height:44px;border-radius:13px;border:2px solid var(--linie);background:#fff;font:inherit;padding:0 8px;flex:1 1 130px}
+#fund{position:absolute;right:10px;bottom:10px;background:#fff7e2;color:var(--tief);border-radius:18px;padding:5px 15px;text-align:center;font-weight:800;font-size:17px;line-height:1.2;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:calc(100% - 165px)}#fund.an{opacity:1}#fund small{display:block;font-size:15px;font-weight:500}
+#liste{display:flex;flex-direction:column;position:relative;min-height:0}
+#kopf{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px 4px}
+h1{font:700 32px/1.05 Almendra,Georgia,serif;margin:0}#kopf span{color:var(--leise)}
+#rolle{flex:1;overflow:auto;padding:4px 16px 14px}
+h2{font-size:17px;font-weight:800;margin:16px 0 6px;color:var(--leise)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+li{background:var(--zeile);border-radius:14px;display:grid;grid-template-columns:52px 1fr;align-items:center;box-shadow:0 1px 0 var(--linie)}
+.hak{width:52px;height:54px;display:grid;place-items:center}.hak i{width:28px;height:28px;border-radius:9px;border:2.5px solid #7d8d70;display:grid;place-items:center;color:transparent;transition:.15s}.hak:hover i{border-color:var(--ahorn)}
+.weg .hak i,.ok .hak i{background:var(--ahorn);border-color:var(--ahorn);color:#fff}
+.txt{text-align:left;padding:9px 14px 9px 0;min-height:54px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;justify-content:space-between;font-size:18px;line-height:1.22;overflow-wrap:anywhere}
+.txt em{font-style:normal;font-size:15px;color:var(--ahorn);font-weight:700}
+.weg{opacity:.45;transition:opacity .4s}.ok .txt{color:var(--leise);text-decoration:line-through}
+.ed{grid-column:1/-1;padding:10px;display:grid;gap:8px}.ed div{display:flex;flex-wrap:wrap;gap:7px}
+.ed input,#neu{height:48px;border-radius:13px;border:2px solid var(--linie);background:#fff;padding:0 13px;width:100%;font-size:17px}.ed input[type=date]{width:auto;flex:1 1 130px;height:44px}
+.ed button,.k{height:44px;border-radius:13px;padding:0 14px;background:#e4e9cf;font-weight:700}.ed .gut{background:var(--tief);color:#fff}.ed .rot{color:#a02a10}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--leise)}summary::before{content:"";border:6px solid transparent;border-left:8px solid;margin-right:5px;transition:rotate .15s;transform-origin:4px 50%}details[open] summary::before{rotate:90deg}
+#leer{margin:18px 0;font-size:18px;color:var(--leise)}
+#bsp{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--leise);margin-top:10px}
+form{display:grid;grid-template-columns:1fr 54px 54px;gap:8px;padding:10px max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:#dfe6c6}
+#neu{height:54px;font-size:18px;border-color:transparent}form button{height:54px;border-radius:15px;display:grid;place-items:center;background:var(--tief);color:#fff}
+#mik{background:var(--ahorn)}#mik.an{animation:puls 1s infinite alternate}@keyframes puls{to{box-shadow:0 0 0 7px #c4450f44}}
+#hin{grid-column:1/-1;margin:0;font-size:15px;color:#43523c}
+#toast{position:absolute;left:12px;right:12px;bottom:92px;background:var(--tief);color:#fff;border-radius:14px;padding:4px 6px 4px 16px;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:opacity .25s,translate .25s,visibility .25s}#toast.zu{opacity:0;translate:0 10px;visibility:hidden}#toast button{height:44px;padding:0 13px;color:#ffc566;font-weight:800;flex:none}
+@media(min-width:820px),(min-width:600px) and (max-height:480px){body{grid-template:minmax(0,1fr)/minmax(0,1.35fr) minmax(320px,1fr)}form{order:-1;padding:14px 16px}#kopf{padding-top:16px}#rolle{order:2}#kopf{order:1}#toast{bottom:14px}#ruest{position:absolute;inset:auto 0 0 0;background:#152a20f2;padding:10px 4px 62px}}
+@media(min-width:600px) and (max-height:480px){#ruest{position:fixed;inset:0 0 auto max(0px,min(57.45%,100% - 320px));padding:12px 0;background:#152a20}#ruest{right:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<section id="szene" aria-label="Deine Figur"><canvas id="c" role="img" aria-label="Deine Figur kämpft gegen ein kleines Monster"></canvas>
+<div class="hud" id="ich"><b id="stufe"></b><span id="xp"></span><div class="balken"><i id="xpb"></i></div></div>
+<div class="hud" id="er"><b id="mname"></b><span id="mtext"></span><div id="leben"></div></div>
+<div id="ort"></div><div id="fund" role="status"></div>
+<div id="ruest" hidden><div class="wahl" id="faecher" role="group" aria-label="Art der Ausrüstung"></div><div class="wahl" id="stuecke" role="group" aria-label="Ausrüstung wählen"></div></div>
+<button id="ruestb" aria-expanded="false">Ausrüstung</button></section>
+<main id="liste"><div id="kopf"><h1>Heute</h1><span id="zahl"></span></div><div id="rolle"></div>
+<form id="f" autocomplete="off"><input id="neu" aria-label="Neue Aufgabe" placeholder="Was steht an?" enterkeyhint="done"><button type="button" id="mik" aria-label="Aufgabe einsprechen"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button aria-label="Eintragen"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><p id="hin" hidden></p></form>
+<div id="toast" class="zu" role="status"><span id="tt"></span><button id="tz">Rückgängig</button></div></main>
+<div id="start" hidden role="dialog" aria-modal="true" aria-labelledby="st"><form id="sf" autocomplete="off"><h1 id="st">Wer begleitet dich?</h1><div id="figwahl" role="radiogroup" aria-label="Figur"></div><label>Name deiner Figur<input id="figname" maxlength="16" placeholder="Zum Beispiel Haselbart"></label><p>Du trägst Aufgaben ein, deine Figur kämpft. Jeder Haken ist ein Treffer.</p><button class="los">Los geht’s</button></form></div>
+<input type="file" id="einlesen" accept=".json,application/json" hidden>
+<script src="atlas.js"></script><script src="daten.js"></script><script src="sprache.js"></script><script src="szene.js"></script><script src="liste.js"></script>
+</body></html>

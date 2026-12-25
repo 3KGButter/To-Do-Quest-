@@ -1,0 +1,33 @@
+// Inhalt der App: Figuren, Ausrüstung, Gegner, Orte, Wetter. Neue Sachen kommen einfach hier dazu.
+// Posen: [x,y,Breite,Höhe,Fußmitte x,Fuß y] im Bogen. kopf = Platz für Kopfschmuck je Pose (im Bogen, relativ zur Pose).
+const MAUS_P=[[0,0,279,270,151,269],[283,0,413,251,151,250],[700,0,256,264,123,263],[960,0,327,225,170,224],[1291,0,241,312,135,310],[1536,0,361,226,150,225]];
+const FIGUREN={
+ maus:{n:'Maus',bild:'mira',art:'nah',h:268,p:MAUS_P,kleid:'umhang',kleid2:'wams_mira',waffe:'klinge_mira',grund:'#f07a22',kopf:[[190,22],[236,22],[95,24],[272,22],[195,88],[260,22]],ab:'#ffe9b8'},
+ frosch:{n:'Frosch',bild:'morlo',art:'fern',h:334,p:[[0,0,236,341,98,340],[240,0,361,308,99,307],[605,0,217,343,137,342],[826,0,259,332,105,328],[1089,0,264,477,112,473],[1357,0,266,311,110,307]],kleid:'kleid_morlo',waffe:'waffe_morlo',grund:'#5a78d8',kopf:[[100,45],[95,40],[75,55],[115,45],[95,225],[100,42]],laden:3,wurf:1,regen:4,schuss:['symbole',4],ab:'#8fdcff'},
+ igel:{n:'Igel',bild:'hasel',art:'fern',h:326,p:[[0,0,241,328,108,327],[245,0,419,337,119,336],[668,0,228,329,115,328],[900,0,339,437,107,434],[1243,0,260,308,117,306],[1507,0,297,340,175,340]],kleid:'kleid_hasel',waffe:'waffe_hasel',grund:'#7f8c34',kopf:[[128,40],[150,55],[125,72],[125,125],[165,45],[205,72]],laden:5,wurf:1,regen:3,schuss:['symbole',10],ab:'#cfe87a'},
+ maulwurf:{n:'Maulwurf',bild:'brom',art:'nah',h:241,p:[[0,0,232,355,124,354],[236,0,445,230,113,230],[685,0,197,258,72,257],[886,0,343,214,194,213],[1233,0,307,358,197,356],[1544,0,325,213,106,204]],kleid:'kleid_brom',waffe:'waffe_brom',grund:'#78803a',kopf:[[165,122],[165,14],[75,20],[280,14],[235,126],[210,12]],ab:'#e9d9a0'},
+ eichhorn:{n:'Eichhörnchen',bild:'fenja',art:'fern',h:340,p:[[0,0,299,347,156,346],[303,0,355,347,147,346],[662,0,284,329,206,328],[950,0,355,347,147,346]],kleid:'kleid_fenja',grund:'#e0a030',kopf:[[190,58],[185,60],[155,58],[185,60]],laden:1,wurf:3,regen:1,schuss:['effekte',8],ab:'#ffc56b'},
+ fledermaus:{n:'Fledermaus',bild:'lune',art:'fern',h:350,p:[[0,0,246,368,112,366],[250,0,487,344,181,343],[741,0,234,343,127,342]],kleid:'kleid_lune',waffe:'waffe_lune',grund:'#8a5fae',kopf:[[108,85],[212,72],[95,98]],laden:0,wurf:1,regen:1,schuss:['symbole',20],ab:'#e2d4ff'}};
+const RUESTUNG={eiche:{bild:'eicheruestung',waffe:'klinge_eiche',p:[[0,0,278,278,152,278],[282,0,410,269,150,268],[696,0,263,281,136,280],[963,0,327,236,170,233],[1294,0,244,313,138,311],[1542,0,361,236,150,235]]},
+ kaefer:{bild:'kaeferruestung',waffe:'klinge_kaefer',p:[[0,0,280,292,152,291],[284,0,408,272,152,271],[696,0,275,307,146,307],[975,0,324,224,170,220],[1303,0,243,314,137,310],[1550,0,360,229,149,225]]}};
+// s = wie selten (1 häufig, 2 selten, 3 prächtig)
+const TEILE={
+ figur:Object.fromEntries(Object.entries(FIGUREN).map(([k,f])=>[k,{n:f.n,s:2}])),
+ gewand:{reise:{n:'Reisekleid',s:1},moos:{n:'Moosgewand',c:'#a5d85c',c2:'#c2b184',s:1},beere:{n:'Beerengewand',c:'#e0609c',c2:'#b79bbd',s:1},sonne:{n:'Sonnengewand',c:'#ffd44d',c2:'#cf9560',s:1},nacht:{n:'Nachtgewand',c:'#6f9bff',c2:'#8f95c9',s:1},glut:{n:'Glutgewand',c:'#ff553a',c2:'#93716c',s:2},frost:{n:'Frostgewand',c:'#c4efff',c2:'#9cc3d8',s:2},rabe:{n:'Rabengewand',c:'#777a8c',c2:'#61667a',s:2},silber:{n:'Silbergewand',c:'#f0f3fa',c2:'#a9b5c4',s:3},eiche:{n:'Eichenpanzer',nur:'maus',s:3},kaefer:{n:'Käferpanzer',nur:'maus',s:3}},
+ waffe:{normal:{n:'Schlicht',s:1,fx:-1},glut:{n:'Glutkraft',c:'#ff9a45',fx:0,s:1},dorn:{n:'Dornenkraft',c:'#a6e65a',fx:4,s:1},frost:{n:'Frostkraft',c:'#7fdcff',fx:3,s:2},flut:{n:'Flutkraft',c:'#6fa0ff',fx:2,s:2},mond:{n:'Mondkraft',c:'#cdb2ff',fx:6,s:2},gold:{n:'Goldkraft',c:'#ffdc4a',fx:1,s:3}},
+ kopf:{nix:{n:'Ohne',s:1},ahorn:{n:'Ahornblatt',b:'ahorn',h:62,r:-.3,s:1},eiche:{n:'Eichenblatt',b:'eiche',h:62,r:.2,s:1},pilz:{n:'Pilzchen',b:'pilzchen',h:66,r:-.15,s:1},blume:{n:'Waldblume',b:'g7',h:92,r:-.2,s:2},klee:{n:'Glücksklee',b:'g5',h:80,r:-.2,s:2},feder:{n:'Goldfeder',b:'feder',h:104,r:-.55,s:3}},
+ begleiter:{nix:{n:'Allein',s:1},schnecke:{n:'Schnecke',b:'schnecke',h:56,s:1},marie:{n:'Marienkäfer',b:'kaefer',h:32,s:1},falter:{n:'Tagfalter',b:'falter',h:54,luft:1,s:1},blauling:{n:'Bläuling',b:'motte',h:54,luft:1,s:2},licht:{n:'Glühwürmchen',luft:1,s:2}},
+ aura:{nix:{n:'Ohne',s:1},laub:{n:'Blätterwirbel',b:['ahorn','birke','eiche'],s:1},funken:{n:'Funkenflug',c:'#ffb04a',s:2},lichter:{n:'Lichterkranz',c:'#ffe89a',gross:1,s:2},frost:{n:'Schneeflocken',c:'#eafaff',s:2},mond:{n:'Mondstaub',c:'#cbb4ff',gross:1,s:3}}};
+const FACH={figur:'Figur',gewand:'Kleidung',waffe:'Waffe',kopf:'Kopf',begleiter:'Begleiter',aura:'Zauber'};
+const START=['figur:maus','figur:frosch','figur:igel','gewand:reise','gewand:moos','waffe:normal','waffe:glut','kopf:nix','kopf:ahorn','begleiter:nix','begleiter:schnecke','aura:nix'];
+const ARTEN={kaefer:{h:218,g:.86,p:[[0,0,320,221,160,220],[324,0,301,342,150,341],[629,0,272,271,136,270]]},motte:{h:261,g:1,luft:1,p:[[0,0,296,263,148,262],[300,0,314,242,132,211],[618,0,230,258,103,257]]},schnecke:{h:271,g:1.02,p:[[0,0,235,272,117,271],[239,0,370,229,185,228],[613,0,224,247,112,247]]},eule:{h:560,g:1.3,luft:1}};
+const GEGNER={panzerkaefer:{n:'Panzerkäfer',a:'kaefer'},frostkaefer:{n:'Frostkäfer',a:'kaefer',c:'#4fb0ea'},glutkaefer:{n:'Glutkäfer',a:'kaefer',c:'#ff5a22'},nachtkaefer:{n:'Nachtkäfer',a:'kaefer',c:'#9563e6'},glutmotte:{n:'Glutmotte',a:'motte'},mondmotte:{n:'Mondmotte',a:'motte',c:'#7f92ff'},moosmotte:{n:'Moosmotte',a:'motte',c:'#7cc93a'},rosenmotte:{n:'Rosenmotte',a:'motte',c:'#ff5f9e'},moosschnecke:{n:'Moosschnecke',a:'schnecke'},feuerschnecke:{n:'Feuerschnecke',a:'schnecke',c:'#ff6a30'},eisschnecke:{n:'Eisschnecke',a:'schnecke',c:'#5cc8ff'},pilzschnecke:{n:'Pilzschnecke',a:'schnecke',c:'#d9609a'},eule:{n:'Die alte Eule',a:'eule',boss:1}};
+// d = Kulisse: [Bild, x von 0 bis 1, Höhe gemessen an der Figur, Abstand unter dem Horizont, gespiegelt]. fern = ferne Bäume
+const ORTE={
+ wiese:{n:'Moosgrund',fern:[.08,.36,.62,.9],rand:1,d:[]},
+ pilze:{n:'Pilzhain',fern:[.2,.55,.85],d:[['ocker',.5,1.15,.1],['rot',.06,1.75,.28],['blau',.95,1.55,.24],['farn',.72,.6,.16],['farn',.27,.5,.12,1]]},
+ dorf:{n:'Wurzeldorf',fern:[.05,.3,.95],d:[['stumpf',.52,1.35,.16],['laterne',.05,1.15,.3],['schild',.93,.85,.3],['g7',.25,.35,.2]]},
+ bruecke:{n:'Alte Brücke',fern:[.12,.88],d:[['bruecke',.5,.85,.13],['steine',.97,.75,.3],['g3',.06,.75,.26],['farn',.2,.6,.14]]},
+ glocken:{n:'Glockenwiese',fern:[],d:[['uhr',.5,1.1,.1],['glocke',.05,1.4,.3],['rosa',.95,1.35,.28],['glocke',.33,.75,.1,1],['rosa',.68,.8,.1],['uhr',.2,.85,.14,1]]},
+ stamm:{n:'Hohler Stamm',fern:[.3,.7],rand:1,d:[['stamm',.52,.72,.2],['pilzchen',.2,.32,.24],['g5',.86,.4,.26]]}};
+const WETTER={klar:3,laub:3,regen:1.5,nebel:1.5,lichter:1.5,schnee:0};
