@@ -20,8 +20,9 @@ Reines HTML, CSS und JavaScript ohne Bauschritt. GitHub Pages kann den Ordner di
 | Datei | Inhalt |
 |---|---|
 | `daten.js` | Figuren, Ausrüstung, Gegner, Orte, Wetter. Neue Inhalte kommen hier dazu. |
-| `liste.js` | Aufgaben, Fortschritt, Beute, Mikrofon, Sicherung |
+| `liste.js` | Aufgaben, Fortschritt, Beute, Sicherung |
 | `sprache.js` | Macht aus einem Satz Aufgabe, Tag, Uhrzeit und Wiederholung |
+| `mikrofon.js` | Spracheingabe samt Umwegen für iPhone und iPad |
 | `szene.js` | Zeichnet Ort, Figur, Gegner und Angriffe |
 | `atlas.js` | Lage der Motive in den Bilddateien |
 | `sw.js`, `manifest.webmanifest` | Offline-Betrieb und Installation als App |
@@ -29,6 +30,10 @@ Reines HTML, CSS und JavaScript ohne Bauschritt. GitHub Pages kann den Ordner di
 
 ## Prüfen
 
+`node tests/mikrofon.js` stellt die bekannten Fehler der Spracherkennung auf dem iPhone nach.
+
 `node tests/pruefung.js` (braucht Playwright) spielt die App auf fünf Bildschirmgrößen durch.
 
 Zum lokalen Ausprobieren: `python3 -m http.server` und dann `http://localhost:8000` öffnen.
+
+Gesprochenes steht sofort in der Eingabeleiste. Tag, Uhrzeit und Wiederholung wandern dabei in die Knöpfe darunter und lassen sich dort ändern.

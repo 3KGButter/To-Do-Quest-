@@ -11,7 +11,7 @@ function deute(roh,jetzt=new Date){let t=' '+roh.trim().replace(/[.!]+$/,'')+' '
  ||nimm(/\s(?:jede\s+woche|wöchentlich)(?=\s)/i,()=>w='woche');
  nimm(/\s(übermorgen|heute|(?<!(?:am|jeden|guten)\s)morgen)(\s+(?:früh|vormittag|mittag|nachmittag|abend))?(?=\s)/i,m=>{d=tagStr({'heute':0,'morgen':1,'übermorgen':2}[m[1].toLowerCase()],jetzt);zeit(m[2])})
  ||nimm(/\s(?:(?:am|nächsten|nächste|kommenden)\s+)(sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag)(?:(\s*(?:früh|vormittag|mittag|nachmittag|abend)))?(?=\s)/i,m=>{const p=(TAGE.indexOf(m[1].toLowerCase())-jetzt.getDay()+7)%7||7;d=tagStr(p,jetzt);zeit(m[2])});
- t=t.replace(/\s+/g,' ').trim()||roh.trim();return{t:t[0].toUpperCase()+t.slice(1),d,z,w}}
+ t=t.replace(/\s+/g,' ').trim();const leer=!t;t=t||roh.trim();return{leer,t:t[0].toUpperCase()+t.slice(1),d,z,w}}
 // "Milch kaufen erledigt" oder "hake Milch ab": liefert den gemeinten Text, sonst null
 const abhakText=s=>{const x=s.trim().replace(/[.!]+$/,''),m=x.match(/^(?:hake?n?)\s+(.+?)\s+ab$/i)||x.match(/^(.+?)\s+(?:ist\s+|habe ich\s+)?(?:erledigt|abhaken|geschafft|fertig)$/i);return m&&m[1]};
 function finde(liste,s){const w=x=>x.toLowerCase().match(/[a-zäöüß0-9]{3,}/g)||[],q=w(s);let b=null,p=0;for(const a of liste){const v=w(a.t),n=q.filter(k=>v.some(y=>y.startsWith(k)||k.startsWith(y))).length/(q.length||1);if(n>p){p=n;b=a}}return p>=.6?b:null}
